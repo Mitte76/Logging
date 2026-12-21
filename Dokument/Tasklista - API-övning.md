@@ -16,10 +16,5 @@
 - [x] Prova ett controller-baserat endpoint och jämför struktur och testning med Minimal API.
 - [x] Prova att använda Minimal API och controllers i samma projekt.
 - [x] Undersök hur ett gRPC-endpoint sätts upp och hur det anropas.
-- [ ] Undersök hur SignalR kan användas för realtidskommunikation.
-- [ ] Jämför när Minimal API, controllers, blandad lösning, gRPC respektive SignalR passar bäst.
-
-## Avslut
-
-- [ ] Sammanfatta vad som ändrades i MovieAPI och vad som observerades i konsolloggen.
-- [ ] Notera skillnaderna mellan API-typerna och eventuella frågor att ta vidare.
+- [x] Undersök hur SignalR kan användas för realtidskommunikation.
+- [x] Jämför när Minimal API, controllers, blandad lösning, gRPC respektive SignalR passar bäst.

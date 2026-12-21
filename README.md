@@ -6,8 +6,9 @@ I den här övningen används MovieAPI för att prova loggning och olika sätt a
 
 - **MovieApi** – ett controller-baserat API för filmer, med Minimal API-endpoints i samma projekt och debug-loggning i `MoviesController`.
 - **GrpcTest** – ett gRPC-projekt med exempel på tjänsterna `Greeter` och `OwnTest`.
+- **SignalRTest** – ett SignalR-projekt med en enkel chatt där meddelanden skickas till alla anslutna klienter.
 
-Båda projekten använder .NET 10. Föreläsningsunderlag och [tasklistan](Dokument/Tasklista%20-%20API-övning.md) finns i mappen `Dokument`.
+Projekten använder .NET 10. Föreläsningsunderlag och [tasklistan](Dokument/Tasklista%20-%20API-övning.md) finns i mappen `Dokument`.
 
 ## MovieAPI: controllers, Minimal API och loggning
 
@@ -69,7 +70,17 @@ HTTPS-profilen använder `https://localhost:7031`. Tjänsterna registreras i `Gr
 
 `.proto`-filen beskriver tjänsten och dess meddelanden; `OwnTestService` implementerar metoden i C#. gRPC-metoderna anropas med en gRPC-klient, till exempel Postman.
 
-## Kvar att utforska
+## När passar de olika API-typerna?
 
-SignalR för realtidskommunikation och en jämförelse mellan API-typerna återstår. Aktuell status och övriga arbetsmoment finns i [tasklistan](Dokument/Tasklista%20-%20API-övning.md).
+| Typ | Passar bäst när… | Exempel från övningen |
+| --- | --- | --- |
+| **Minimal API** | API:t är litet och du vill definiera endpoints enkelt och direkt. | `/minimalApi` och `/minimalApi/{name}` i MovieAPI. |
+| **Controllers** | API:t har många endpoints eller mer logik som behöver organiseras i separata controllers. | `MoviesController` och övriga controllers i MovieAPI. |
+| **Blandad lösning** | Du vill kombinera enkla Minimal API-endpoints med strukturen hos controllers i samma app. | MovieAPI använder båda stilarna. Det är en kombination, inte en separat API-teknik. |
+| **gRPC** | Tjänster behöver kommunicera effektivt med ett tydligt kontrakt, ofta mellan backend-system. | `OwnTest` använder kontraktet i `own_test.proto`. |
+| **SignalR** | Servern behöver skicka uppdateringar till klienter direkt, till exempel för chatt eller notifieringar. | SignalRTest skickar chattmeddelanden till alla anslutna klienter. SignalR kompletterar ofta ett vanligt API. |
+
+Tumregel: använd HTTP-endpoints för vanliga förfrågningar, gRPC för effektiv tjänst-till-tjänst-kommunikation och SignalR för realtidsuppdateringar. Ett projekt kan kombinera flera tekniker utifrån vad klienterna behöver.
+
+Aktuell status och övriga arbetsmoment finns i [tasklistan](Dokument/Tasklista%20-%20API-övning.md).
 

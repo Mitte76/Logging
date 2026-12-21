@@ -7,4 +7,5 @@
   </Folder>
   <Project Path="GrpcTest/GrpcTest.csproj" Id="bfced9e5-bcbd-4800-8f7c-df6cf0af512b" />
   <Project Path="MovieApi/MovieApi.csproj" />
+  <Project Path="SignalRTest/SignalRTest.csproj" Id="31b12ddd-1764-47f1-8f2d-3fc55f37f077" />
 </Solution>
