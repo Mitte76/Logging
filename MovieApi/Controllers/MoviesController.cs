@@ -11,9 +11,13 @@ namespace MovieApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class MoviesController(MovieApiContext context) : ControllerBase
+    public class MoviesController(
+        MovieApiContext context,
+        ILogger<MoviesController> logger
+    ) : ControllerBase
     {
         private readonly MovieApiContext _context = context;
+        private readonly ILogger<MoviesController> _logger = logger;
 
         // GET: api/Movies?showAll=true
         // GET: api/Movies?showRoles=true&showReviews=true&genre=Crime&year=1992&actor=Harvey%20Keitel
@@ -36,6 +40,7 @@ namespace MovieApi.Controllers
             var includeRoles = showRoles || showAll;
             var includeGenre = showGenre || showAll;
 
+            _logger.LogDebug("Hämtar filmer. showAll={ShowAll}.", showAll);
             IQueryable<Movie> query = _context.Movies.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(genre))
@@ -83,6 +88,7 @@ namespace MovieApi.Controllers
             }
 
             var movies = await query.ToListAsync();
+            _logger.LogDebug("Hämtade {MovieCount} filmer.", movies.Count);
 
             return movies
                 .Select(movie =>
@@ -116,6 +122,7 @@ namespace MovieApi.Controllers
             var includeActors = showActors || showAll;
             var includeGenre = showGenre || showAll;
 
+            _logger.LogDebug("Hämtar film med ID {MovieId}.", id);
             IQueryable<Movie> query = _context.Movies.AsNoTracking();
 
             if (includeDetails)
@@ -144,9 +151,11 @@ namespace MovieApi.Controllers
 
             if (movie == null)
             {
+                _logger.LogDebug("Hittade ingen film med ID {MovieId}.", id);
                 return NotFound();
             }
 
+            _logger.LogDebug("Hittade film med ID {MovieId}.", id);
             MovieDetailedDto movieDetailedDto = DtoMapper.MovieToDetailedDto(
                 movie,
                 includeRoles,
@@ -163,6 +172,7 @@ namespace MovieApi.Controllers
         [HttpGet("{id}/details")]
         public async Task<ActionResult<MovieDetailedDto>> GetMovieDetails(int id)
         {
+            _logger.LogDebug("Hämtar detaljer för film med ID {MovieId}.", id);
             var movie = await _context
                 .Movies.AsNoTracking()
                 .Include(movie => movie.Details)
@@ -174,6 +184,7 @@ namespace MovieApi.Controllers
 
             if (movie == null || movie.Details == null)
             {
+                _logger.LogDebug("Film eller detaljer hittades inte för ID {MovieId}.", id);
                 return NotFound();
             }
             MovieDetailedDto movieDetailedDto = DtoMapper.MovieToDetailedDto(movie);
@@ -185,6 +196,7 @@ namespace MovieApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(int id, UpdateMovieDto dtoMovie)
         {
+            _logger.LogDebug("Uppdaterar film med ID {MovieId}.", id);
             var movie = await _context
                 .Movies.Include(movie => movie.Genres)
                 .Include(movie => movie.MovieActors)
@@ -194,6 +206,10 @@ namespace MovieApi.Controllers
 
             if (movie is null)
             {
+                _logger.LogDebug(
+                    "Kunde inte uppdatera film med ID {MovieId}; filmen hittades inte.",
+                    id
+                );
                 return NotFound();
             }
 
@@ -273,6 +289,7 @@ namespace MovieApi.Controllers
             }
 
             await _context.SaveChangesAsync();
+            _logger.LogDebug("Uppdaterade film med ID {MovieId}.", id);
             return NoContent();
         }
 
@@ -293,14 +310,29 @@ namespace MovieApi.Controllers
             MovieActorUpdateDto dto
         )
         {
+            _logger.LogDebug(
+                "Uppdaterar roll för skådespelare {ActorId} i film {MovieId}.",
+                actorId,
+                movieId
+            );
             var movieActor = await _context.MovieActors.FindAsync(movieId, actorId);
             if (movieActor is null)
             {
+                _logger.LogDebug(
+                    "Kopplingen mellan film {MovieId} och skådespelare {ActorId} hittades inte.",
+                    movieId,
+                    actorId
+                );
                 return NotFound();
             }
 
             movieActor.Role = dto.Role;
             await _context.SaveChangesAsync();
+            _logger.LogDebug(
+                "Uppdaterade roll för skådespelare {ActorId} i film {MovieId}.",
+                actorId,
+                movieId
+            );
             return NoContent();
         }
 
@@ -310,15 +342,22 @@ namespace MovieApi.Controllers
             string? role
         )
         {
+            _logger.LogDebug(
+                "Lägger till skådespelare {ActorId} i film {MovieId}.",
+                actorId,
+                movieId
+            );
             var movie = await _context.Movies.FindAsync(movieId);
             if (movie is null)
             {
+                _logger.LogDebug("Film med ID {MovieId} hittades inte.", movieId);
                 return NotFound($"Movie {movieId} was not found.");
             }
 
             var actor = await _context.Actors.FindAsync(actorId);
             if (actor is null)
             {
+                _logger.LogDebug("Skådespelare med ID {ActorId} hittades inte.", actorId);
                 return NotFound($"Actor {actorId} was not found.");
             }
 
@@ -340,6 +379,11 @@ namespace MovieApi.Controllers
 
             _context.MovieActors.Add(movieActor);
             await _context.SaveChangesAsync();
+            _logger.LogDebug(
+                "Lade till skådespelare {ActorId} i film {MovieId}.",
+                actorId,
+                movieId
+            );
 
             return CreatedAtAction(
                 nameof(GetMovie),
@@ -353,6 +397,7 @@ namespace MovieApi.Controllers
         [HttpPost]
         public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dtoMovie)
         {
+            _logger.LogDebug("Skapar en ny film.");
             var genreIds = dtoMovie.GenreIds.Distinct().ToArray();
             var genres = await _context
                 .Set<Genre>()
@@ -415,6 +460,7 @@ namespace MovieApi.Controllers
 
             _context.Movies.Add(movie);
             await _context.SaveChangesAsync();
+            _logger.LogDebug("Skapade film med ID {MovieId}.", movie.Id);
 
             return CreatedAtAction(
                 nameof(GetMovie),
@@ -427,14 +473,20 @@ namespace MovieApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(int? id)
         {
+            _logger.LogDebug("Tar bort film med ID {MovieId}.", id);
             var movie = await _context.Movies.FindAsync(id);
             if (movie == null)
             {
+                _logger.LogDebug(
+                    "Kunde inte ta bort film med ID {MovieId}; filmen hittades inte.",
+                    id
+                );
                 return NotFound();
             }
 
             _context.Movies.Remove(movie);
             await _context.SaveChangesAsync();
+            _logger.LogDebug("Tog bort film med ID {MovieId}.", id);
 
             return NoContent();
         }
