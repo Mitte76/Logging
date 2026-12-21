@@ -2,7 +2,9 @@
   <Folder Name="/Solution Items/">
     <File Path="Dokument/Föreläsning - API - Loggning.pdf" />
     <File Path="Dokument/Föreläsning - ASP.NET CORE WEB.API - andra typer av webapier.pdf" />
+    <File Path="Dokument/Tasklista - API-övning.md" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="GrpcTest/GrpcTest.csproj" Id="bfced9e5-bcbd-4800-8f7c-df6cf0af512b" />
   <Project Path="MovieApi/MovieApi.csproj" />
 </Solution>

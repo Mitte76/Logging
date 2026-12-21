@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "GrpcTest";
+
+package owntest;
+
+service OwnTest {
+  rpc SaySomething (OwnRequest) returns (OwnReply);
+}
+
+message OwnRequest {
+  string name = 1;
+  int32 age = 2;
+}
+
+message OwnReply {
+  string message = 1;
+}

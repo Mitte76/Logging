@@ -12,10 +12,10 @@
 
 ## Utforskning: olika typer av API:er
 
-- [ ] Skapa eller prova en Minimal API-endpoint och anropa den.
-- [ ] Prova ett controller-baserat endpoint och jämför struktur och testning med Minimal API.
-- [ ] Prova att använda Minimal API och controllers i samma projekt.
-- [ ] Undersök hur ett gRPC-endpoint sätts upp och hur det anropas.
+- [x] Skapa eller prova en Minimal API-endpoint och anropa den.
+- [x] Prova ett controller-baserat endpoint och jämför struktur och testning med Minimal API.
+- [x] Prova att använda Minimal API och controllers i samma projekt.
+- [x] Undersök hur ett gRPC-endpoint sätts upp och hur det anropas.
 - [ ] Undersök hur SignalR kan användas för realtidskommunikation.
 - [ ] Jämför när Minimal API, controllers, blandad lösning, gRPC respektive SignalR passar bäst.
 

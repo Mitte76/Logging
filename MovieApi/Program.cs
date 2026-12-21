@@ -21,6 +21,12 @@ namespace MovieApi
 
             var app = builder.Build();
 
+
+            //Minimal API
+            app.MapGet("/minimalApi", () => "Testar Minimal API");
+            app.MapGet("/minimalApi/{name}", (string name) => $"{name} testar MinimalAPI");
+
+
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<MovieApiContext>();
